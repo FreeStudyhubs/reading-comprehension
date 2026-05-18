@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Cardiovascular Exam</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #1a3a2f;
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        /* Start Screen */
+        .start-screen {
+            background: #0f2c22;
+            text-align: center;
+            padding: 60px 30px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .start-screen h1 {
+            color: #ffd966;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        .start-screen p {
+            color: #ddd;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .mode-choice {
+            background: #2d5a48;
+            padding: 20px;
+            border-radius: 50px;
+            margin: 20px 0;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+        .mode-choice label {
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .start-btn {
+            background: #ffb347;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 12px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .start-btn:hover {
+            background: #ffcc66;
+        }
+        /* Exam Content */
+        .exam-content {
+            display: none;
+            padding: 25px;
+        }
+        .header {
+            background: #eef3f0;
+            padding: 15px 20px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .mode-toggles {
+            display: flex;
+            gap: 20px;
+        }
+        .mode-toggles label {
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .timer {
+            background: #0a2f23;
+            color: #f9b84a;
+            font-family: monospace;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 5px 20px;
+            border-radius: 40px;
+        }
+        .passage {
+            background: #fef7e0;
+            border-left: 6px solid #c16f1a;
+            padding: 18px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .question {
+            background: #f9faf9;
+            border: 1px solid #ddd;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 18px;
+        }
+        .q-title {
+            font-weight: bold;
+            color: #b45f1b;
+            margin-bottom: 8px;
+        }
+        .q-text {
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .options {
+            padding-left: 15px;
+        }
+        .option {
+            margin: 8px 0;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .clear-btn {
+            background: #6c8b7e;
+            color: white;
+        }
+        .submit-btn {
+            background: #b45309;
+            color: white;
+            font-size: 1rem;
+            padding: 10px 35px;
+        }
+        .results {
+            background: #f0f2f0;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 20px;
+            display: none;
+        }
+        .result-card {
+            background: white;
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            border-left: 5px solid;
+        }
+        .correct-card {
+            border-left-color: #2b7a4b;
+        }
+        .wrong-card {
+            border-left-color: #c2410c;
+        }
+        .footer-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        hr {
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- START SCREEN -->
+    <div id="startScreen" class="start-screen">
+        <h1>🐍 Snake Cardiovascular Exam</h1>
+        <p>Gravity adaptations in terrestrial snakes<br>8 multiple choice questions</p>
+        <div class="mode-choice">
+            <label><input type="radio" name="startMode" value="exam" checked> 🕒 Exam Mode (20 min)</label>
+            <label><input type="radio" name="startMode" value="study"> 📖 Study Mode (no timer)</label>
+        </div>
+        <button id="beginBtn" class="start-btn">▶ START EXAM</button>
+    </div>
+
+    <!-- EXAM CONTENT (hidden until start) -->
+    <div id="examContent" class="exam-content">
+        <div class="header">
+            <div class="mode-toggles">
+                <label><input type="radio" name="modeSelect" value="exam"> Exam Mode</label>
+                <label><input type="radio" name="modeSelect" value="study"> Study Mode</label>
+            </div>
+            <div id="timerDisplay" class="timer">20:00</div>
+        </div>
+
+        <div class="passage">
+            <p>In terrestrial environments, gravity places special demands on the cardiovascular systems of animals. Gravitational pressure can cause blood to pool in the lower regions of the body, making it difficult to circulate blood to critical organs such as the brain. Terrestrial snakes, in particular, exhibit adaptations that aid in circulating blood against the force of gravity.</p>
+            <p>The problem confronting terrestrial snakes is best illustrated by what happens to sea snakes when removed from their supportive medium. Because the vertical pressure gradients within the blood vessels are counteracted by similar pressure gradients in the surrounding water, the distribution of blood throughout the body of sea snakes remains about the same regardless of their orientation in space, provided they remain in the ocean. When removed from the water and tilted at various angles with the head up, however, blood pressure at their midpoint drops significantly, and at brain level falls to zero. That many terrestrial snakes in similar spatial orientations do not experience this kind of circulatory failure suggests that certain adaptations enable them to regulate blood pressure more effectively in those orientations.</p>
+            <p>One such adaptation is the closer proximity of the terrestrial snake's heart to its head, which helps to ensure circulation to the brain, regardless of the snake's orientation in space. The heart of sea snakes can be located near the middle of the body, a position that minimizes the work entailed in circulating blood to both extremities. In arboreal snakes, however, which dwell in trees and often assume a vertical posture, the average distance from the heart to the head can be as little as 15 percent of overall body length. Such a location requires that blood circulated to the tail of the snake travel a greater distance back to the heart, a problem solved by another adaptation. When climbing, arboreal snakes often pause momentarily to wiggle their bodies, causing waves of muscle contraction that advance from the lower torso to the head. By compressing the veins and forcing blood forward, these contractions apparently improve the flow of venous blood returning to the heart.</p>
+        </div>
+
+        <div id="questionsArea"></div>
+
+        <div class="footer-buttons">
+            <button id="clearAnswersBtn" class="clear-btn">⟳ Clear All Answers</button>
+            <button id="submitExamBtn" class="submit-btn">📥 SUBMIT</button>
+        </div>
+
+        <div id="resultsArea" class="results"></div>
+    </div>
+</div>
+
+<script>
+    // ========== QUESTIONS DATA ==========
+    const QUESTIONS = [
+        { text: "The passage provides information in support of which of the following assertions?",
+          opts: ["(A) The disadvantages of an adaptation to a particular feature of an environment often outweigh the advantages of such an adaptation.",
+                 "(B) An organism's reaction to being placed in an environment to which it is not well adapted can sometimes illustrate the problems that have been solved by the adaptations of organisms indigenous to that environment.",
+                 "(C) The effectiveness of an organism's adaptation to a particular feature of its environment can only be evaluated by examining the effectiveness with which organisms of other species have adapted to a similar feature of a different environment.",
+                 "(D) Organisms of the same species that inhabit strikingly different environments will often adapt in remarkably similar ways to the few features of those environments that are common.",
+                 "(E) Different species of organisms living in the same environment will seldom adapt to features of that environment in the same way."],
+          correct: "B", explanation: "The sea snakes removed from water experience circulatory failure, illustrating the problem that terrestrial snakes have solved through adaptations." },
+        { text: "According to the passage, one reason that the distribution of blood in the sea snake changes little while the creature remains in the ocean is that",
+          opts: ["(A) the heart of the sea snake tends to be located near the center of its body",
+                 "(B) pressure gradients in the water surrounding the sea snake counter the effects of vertical pressure gradients within its blood vessels",
+                 "(C) the sea snake assumes a vertical posture less frequently than do the terrestrial and the arboreal snake",
+                 "(D) the sea snake often relies on waves of muscle contractions to help move blood from the torso to the head",
+                 "(E) the force of pressure gradients in the water surrounding the sea snake exceeds that of vertical pressure gradients within its circulatory system"],
+          correct: "B", explanation: "Passage says: 'vertical pressure gradients within the blood vessels are counteracted by similar pressure gradients in the surrounding water'." },
+        { text: "It can be inferred from the passage that which of the following is true of species of terrestrial snakes that often need to assume a vertical posture?",
+          opts: ["(A) They are more likely to be susceptible to circulatory failure in vertical postures than are sea snakes.",
+                 "(B) Their hearts are less likely to be located at the midpoint of their bodies than is the case with sea snakes.",
+                 "(C) They cannot counteract the pooling of blood in lower regions of their bodies as effectively as sea snakes can.",
+                 "(D) The blood pressure at their midpoint decreases significantly when they are tilted with their heads up.",
+                 "(E) They are unable to rely on muscle contractions to move venous blood from the lower torso to the head."],
+          correct: "B", explanation: "Sea snakes have heart near middle; terrestrial vertical-posture snakes (arboreal) have heart much closer to head (15% from head)." },
+        { text: "The author describes the behavior of the circulatory system of sea snakes when they are removed from the ocean primarily in order to",
+          opts: ["(A) illustrate what would occur in the circulatory system of terrestrial snakes without adaptations that enable them to regulate their blood pressure in vertical orientations",
+                 "(B) explain why arboreal snakes in vertical orientations must rely on muscle contractions to restore blood pressure to the brain",
+                 "(C) illustrate the effects of circulatory failure on the behavior of arboreal snakes",
+                 "(D) illustrate the superiority of the circulatory system of the terrestrial snake to that of the sea snake",
+                 "(E) explain how changes in spatial orientation can adversely affect the circulatory system of snakes with hearts located in relatively close proximity to their heads"],
+          correct: "A", explanation: "Sea snakes out of water show what would happen without gravity adaptations, illustrating the problem terrestrial snakes have solved." },
+        { text: "It can be inferred from the passage that which of the following is a true statement about sea snakes?",
+          opts: ["(A) They frequently rely on waves of muscle contractions from the lower torso to the head to supplement the work of the heart.",
+                 "(B) They cannot effectively regulate their blood pressure when placed in sea water and tilted at an angle with the head pointed downward.",
+                 "(C) They are more likely to have a heart located in close proximity to their heads than are arboreal snakes.",
+                 "(D) They become acutely vulnerable to the effects of gravitational pressure on their circulatory system when they are placed in a terrestrial environment.",
+                 "(E) Their cardiovascular system is not as complicated as that of arboreal snakes."],
+          correct: "D", explanation: "When removed from water (on land) and tilted, blood pressure drops to zero → vulnerable to gravity on land." },
+        { text: "The author suggests that which of the following is a disadvantage that results from the location of a snake's heart in close proximity to its head?",
+          opts: ["(A) A decrease in the efficiency with which the snake regulates the flow of blood to the brain",
+                 "(B) A decrease in the number of orientations in space that a snake can assume without loss of blood flow to the brain",
+                 "(C) A decrease in blood pressure at the snake's midpoint when it is tilted at various angles with its head up",
+                 "(D) An increase in the tendency of blood to pool at the snake's head when the snake is tilted at various angles with its head down",
+                 "(E) An increase in the amount of effort required to distribute blood to and from the snake's tail"],
+          correct: "E", explanation: "Heart near head means blood to tail travels farther back; muscle contractions help, but disadvantage = more effort for tail circulation." },
+        { text: "The primary purpose of the third paragraph is to",
+          opts: ["(A) introduce a topic that is not discussed earlier in the passage",
+                 "(B) describe a more efficient method of achieving an effect discussed in the previous paragraph",
+                 "(C) draw a conclusion based on information elaborated in the previous paragraph",
+                 "(D) discuss two specific examples of phenomena mentioned at the end of the previous paragraph",
+                 "(E) introduce evidence that undermines a view reported earlier in the passage"],
+          correct: "D", explanation: "Third paragraph gives two specific adaptations: heart proximity in arboreal snakes and muscle contractions." },
+        { text: "In the passage, the author is primarily concerned with doing which of the following?",
+          opts: ["(A) Explaining adaptations that enable the terrestrial snake to cope with the effects of gravitational pressure on its circulatory system",
+                 "(B) Comparing the circulatory system of the sea snake with that of the terrestrial snake",
+                 "(C) Explaining why the circulatory system of the terrestrial snake is different from that of the sea snake",
+                 "(D) Pointing out features of the terrestrial snake's cardiovascular system that make it superior to that of the sea snake",
+                 "(E) Explaining how the sea snake is able to neutralize the effects of gravitational pressure on its circulatory system"],
+          correct: "A", explanation: "Main focus: terrestrial snake adaptations (heart near head, muscle contractions) to overcome gravity." }
+    ];
+
+    // Global variables
+    let timerInterval = null;
+    let timeLeft = 20 * 60;
+    let currentMode = "exam";
+    let submitted = false;
+    let examActive = false;
+
+    // DOM elements
+    const startScreenDiv = document.getElementById("startScreen");
+    const examContentDiv = document.getElementById("examContent");
+    const beginBtn = document.getElementById("beginBtn");
+    const questionsArea = document.getElementById("questionsArea");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const clearAnswersBtn = document.getElementById("clearAnswersBtn");
+    const submitExamBtn = document.getElementById("submitExamBtn");
+    const resultsArea = document.getElementById("resultsArea");
+    const modeSelectRadios = document.querySelectorAll('input[name="modeSelect"]');
+
+    function formatTime(sec) {
+        let mins = Math.floor(sec / 60);
+        let secs = sec % 60;
+        return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function startTimer() {
+        if (currentMode !== "exam") return;
+        if (submitted) return;
+        stopTimer();
+        timerInterval = setInterval(() => {
+            if (timeLeft <= 1) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (!submitted && examActive) {
+                    alert("Time's up! Auto-submitting.");
+                    submitExam();
+                }
+            } else {
+                timeLeft--;
+                timerDisplay.textContent = formatTime(timeLeft);
+            }
+        }, 1000);
+    }
+
+    function renderQuestions() {
+        questionsArea.innerHTML = "";
+        QUESTIONS.forEach((q, idx) => {
+            const qDiv = document.createElement("div");
+            qDiv.className = "question";
+            qDiv.innerHTML = `
+                <div class="q-title">Question ${idx+1}</div>
+                <div class="q-text">${q.text}</div>
+                <div class="options">
+                    ${q.opts.map((opt, oidx) => {
+                        const letter = String.fromCharCode(65 + oidx);
+                        return `<div class="option">
+                            <input type="radio" name="q${idx}" value="${letter}" id="q${idx}_${letter}">
+                            <label for="q${idx}_${letter}">${opt}</label>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+            questionsArea.appendChild(qDiv);
+        });
+    }
+
+    function getUserAnswers() {
+        let answers = {};
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            answers[i] = selected ? selected.value : null;
+        }
+        return answers;
+    }
+
+    function clearAnswers() {
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            document.querySelectorAll(`input[name="q${i}"]`).forEach(r => r.checked = false);
+        }
+    }
+
+    function submitExam() {
+        if (submitted) {
+            alert("Exam already submitted.");
+            return;
+        }
+        submitted = true;
+        stopTimer();
+        
+        const answers = getUserAnswers();
+        let score = 0;
+        let resultsHtml = `<h3>📊 Score: ${score}/8</h3>`;
+        let detailsHtml = "";
+        
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const user = answers[i];
+            const isCorrect = (user === QUESTIONS[i].correct);
+            if (isCorrect) score++;
+            
+            let userText = user ? user : "—";
+            let correctText = QUESTIONS[i].correct;
+            let statusClass = isCorrect ? "correct-card" : "wrong-card";
+            
+            detailsHtml += `
+                <div class="result-card ${statusClass}">
+                    <strong>Q${i+1}:</strong> ${QUESTIONS[i].text}<br>
+                    <strong>Your answer:</strong> ${userText}<br>
+                    <strong>Correct:</strong> ${correctText}<br>
+                    <strong>Explanation:</strong> ${QUESTIONS[i].explanation}
+                </div>
+            `;
+        }
+        
+        resultsArea.innerHTML = `<div style="font-size:1.5rem; font-weight:bold; margin-bottom:15px;">✅ Score: ${score}/${QUESTIONS.length} (${Math.round(score/QUESTIONS.length*100)}%)</div>${detailsHtml}`;
+        resultsArea.style.display = "block";
+        
+        // disable all radio buttons
+        document.querySelectorAll('.question input[type="radio"]').forEach(r => r.disabled = true);
+        submitExamBtn.disabled = true;
+    }
+
+    function resetExamState() {
+        if (!examActive) return;
+        submitted = false;
+        resultsArea.style.display = "none";
+        resultsArea.innerHTML = "";
+        clearAnswers();
+        document.querySelectorAll('.question input[type="radio"]').forEach(r => r.disabled = false);
+        submitExamBtn.disabled = false;
+        if (currentMode === "exam") {
+            timeLeft = 20 * 60;
+            timerDisplay.textContent = formatTime(timeLeft);
+            stopTimer();
+            startTimer();
+        } else {
+            timerDisplay.textContent = "∞";
+        }
+    }
+
+    function switchMode() {
+        if (!examActive) return;
+        const selected = document.querySelector('input[name="modeSelect"]:checked').value;
+        currentMode = selected;
+        if (!submitted) {
+            if (currentMode === "exam") {
+                timeLeft = 20 * 60;
+                timerDisplay.textContent = formatTime(timeLeft);
+                stopTimer();
+                startTimer();
+            } else {
+                stopTimer();
+                timerDisplay.textContent = "∞";
+            }
+        } else {
+            if (currentMode === "exam") timerDisplay.textContent = formatTime(timeLeft);
+            else timerDisplay.textContent = "∞";
+        }
+    }
+
+    function startExam() {
+        const startMode = document.querySelector('input[name="startMode"]:checked').value;
+        currentMode = startMode;
+        
+        // set mode radio to match
+        document.querySelectorAll('input[name="modeSelect"]').forEach(r => {
+            if (r.value === currentMode) r.checked = true;
+        });
+        
+        examActive = true;
+        submitted = false;
+        startScreenDiv.style.display = "none";
+        examContentDiv.style.display = "block";
+        
+        renderQuestions();
+        
+        if (currentMode === "exam") {
+            timeLeft = 20 * 60;
+            timerDisplay.textContent = formatTime(timeLeft);
+            startTimer();
+        } else {
+            timerDisplay.textContent = "∞";
+        }
+        
+        resultsArea.style.display = "none";
+        submitExamBtn.disabled = false;
+    }
+
+    // Event listeners
+    beginBtn.addEventListener("click", startExam);
+    clearAnswersBtn.addEventListener("click", () => {
+        if (examActive && !submitted) clearAnswers();
+        else if (submitted) alert("Exam already submitted. Refresh to restart.");
+    });
+    submitExamBtn.addEventListener("click", () => {
+        if (examActive && !submitted) submitExam();
+        else if (submitted) alert("Already submitted.");
+    });
+    modeSelectRadios.forEach(r => r.addEventListener("change", switchMode));
+</script>
+</body>
+</html>
